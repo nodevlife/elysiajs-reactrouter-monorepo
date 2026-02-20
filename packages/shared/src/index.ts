@@ -4,7 +4,8 @@ export const APP_NAME = "ElysiaJS + React Router Monorepo";
 /** Application version */
 export const APP_VERSION = "0.1.0";
 
-/** API response wrapper type */
+// ─── API Response Types ─────────────────────────────
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -12,20 +13,26 @@ export interface ApiResponse<T> {
   timestamp: string;
 }
 
-/** Health check response type */
+export interface ApiErrorResponse {
+  success: false;
+  message: string;
+  errors?: unknown;
+  timestamp: string;
+}
+
+// ─── Domain Types ───────────────────────────────────
+
 export interface HealthCheckResponse {
   status: "ok" | "error";
   uptime: number;
   version: string;
 }
 
-/** Hello response type */
 export interface HelloResponse {
   greeting: string;
   appName: string;
 }
 
-/** User type (matches DB schema) */
 export interface User {
   id: number;
   name: string;
@@ -35,7 +42,22 @@ export interface User {
   updatedAt: string;
 }
 
-/** Create a standardized API response */
+export interface Post {
+  id: number;
+  title: string;
+  content: string;
+  published: boolean;
+  authorId: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PostWithAuthor extends Post {
+  author: User;
+}
+
+// ─── Utilities ──────────────────────────────────────
+
 export function createApiResponse<T>(data: T, message?: string): ApiResponse<T> {
   return {
     success: true,
@@ -45,7 +67,6 @@ export function createApiResponse<T>(data: T, message?: string): ApiResponse<T> 
   };
 }
 
-/** Format uptime in human-readable format */
 export function formatUptime(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
