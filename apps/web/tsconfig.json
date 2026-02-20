@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "outDir": "./dist",
+    "rootDirs": ["./src", "./.react-router/types"],
+    "types": ["vite/client"]
+  },
+  "include": ["src", ".react-router/types/**/*"]
+}

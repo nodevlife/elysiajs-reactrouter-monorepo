@@ -1,0 +1,13 @@
+:80 {
+	# API reverse proxy
+	handle /api/* {
+		reverse_proxy server:3001
+	}
+
+	# SPA static files
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

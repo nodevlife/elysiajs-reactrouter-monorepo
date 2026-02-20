@@ -1,0 +1,29 @@
+# ---- Build Stage ----
+FROM oven/bun:1 AS builder
+
+WORKDIR /app
+
+# Copy workspace config
+COPY package.json bunfig.toml ./
+COPY apps/web/package.json apps/web/package.json
+COPY packages/shared/package.json packages/shared/package.json
+
+# Install dependencies
+RUN bun install --frozen-lockfile || bun install
+
+# Copy source
+COPY packages/shared packages/shared
+COPY apps/web apps/web
+COPY tsconfig.json ./
+
+# Build
+RUN cd apps/web && bun run build
+
+# ---- Runtime Stage ----
+FROM caddy:2-alpine
+
+COPY --from=builder /app/apps/web/build/client /srv
+
+EXPOSE 3000
+
+CMD ["caddy", "file-server", "--root", "/srv", "--listen", ":3000"]
