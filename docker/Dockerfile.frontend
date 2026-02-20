@@ -1,0 +1,26 @@
+# ---- Build Stage ----
+FROM oven/bun:1 AS builder
+
+WORKDIR /app
+
+COPY package.json bunfig.toml bun.lock ./
+COPY apps/frontend/package.json apps/frontend/package.json
+COPY packages/shared/package.json packages/shared/package.json
+
+RUN bun install --frozen-lockfile
+
+COPY packages/shared packages/shared
+COPY apps/frontend apps/frontend
+COPY tsconfig.json ./
+
+RUN cd apps/frontend && bun run build
+
+# ---- Runtime Stage ----
+FROM caddy:2-alpine
+
+COPY --from=builder /app/apps/frontend/build/client /srv
+COPY docker/Caddyfile.frontend /etc/caddy/Caddyfile
+
+EXPOSE 3000
+
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]

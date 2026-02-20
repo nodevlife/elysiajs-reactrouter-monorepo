@@ -1,6 +1,6 @@
 # ElysiaJS + React Router Monorepo
 
-A modern full-stack monorepo boilerplate with **Bun Workspaces**, **ElysiaJS** backend, and **React Router v7** frontend (SPA mode).
+A modern full-stack monorepo boilerplate with **Bun**, **ElysiaJS**, **React Router v7**, **Drizzle ORM**, **PostgreSQL**, **Docker**, and **Caddy**.
 
 ## Tech Stack
 
@@ -8,34 +8,39 @@ A modern full-stack monorepo boilerplate with **Bun Workspaces**, **ElysiaJS** b
 |-------|-----------|
 | **Runtime** | [Bun](https://bun.sh) |
 | **Backend** | [ElysiaJS](https://elysiajs.com) |
-| **Frontend** | [React Router v7](https://reactrouter.com) (SPA) |
+| **Frontend** | [React Router v7](https://reactrouter.com) (SPA mode) |
+| **ORM** | [Drizzle ORM](https://orm.drizzle.team) |
+| **Database** | [PostgreSQL 17](https://www.postgresql.org) |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com) |
-| **Build** | [Vite](https://vite.dev) |
 | **Monorepo** | Bun Workspaces |
-| **Deploy** | Docker + Caddy |
+| **Reverse Proxy** | [Caddy](https://caddyserver.com) |
 
 ## Project Structure
 
 ```
 ├── apps/
-│   ├── server/          # ElysiaJS backend (port 3001)
-│   │   └── src/index.ts
-│   └── web/             # React Router v7 SPA (port 3000)
-│       ├── src/
-│       │   ├── root.tsx
-│       │   ├── routes.ts
-│       │   └── routes/home.tsx
-│       ├── react-router.config.ts
-│       └── vite.config.ts
+│   ├── backend/             # ElysiaJS API server
+│   │   ├── src/
+│   │   │   ├── index.ts     # Server entry
+│   │   │   └── db/
+│   │   │       ├── index.ts # Drizzle client
+│   │   │       └── schema.ts
+│   │   └── drizzle.config.ts
+│   └── frontend/            # React Router v7 SPA
+│       └── src/
+│           ├── root.tsx
+│           ├── routes.ts
+│           └── routes/home.tsx
 ├── packages/
-│   └── shared/          # Shared types & utilities
+│   └── shared/              # Shared types & utilities
 ├── docker/
-│   ├── Dockerfile.server
-│   ├── Dockerfile.web
-│   └── Caddyfile
+│   ├── Dockerfile.backend
+│   ├── Dockerfile.frontend
+│   ├── Caddyfile            # Main reverse proxy config
+│   └── Caddyfile.frontend   # SPA static file server
 ├── docker-compose.yml
-├── package.json
-└── bunfig.toml
+├── .env.example
+└── package.json
 ```
 
 ## Getting Started
@@ -43,68 +48,77 @@ A modern full-stack monorepo boilerplate with **Bun Workspaces**, **ElysiaJS** b
 ### Prerequisites
 
 - [Bun](https://bun.sh) v1.0+
+- [PostgreSQL](https://www.postgresql.org) 17+ (or use Docker)
 
-### Install
+### Setup
 
 ```bash
+# Install dependencies
 bun install
+
+# Copy environment variables
+cp .env.example .env
+
+# Start PostgreSQL (via Docker)
+docker compose up -d postgres
+
+# Run database migrations
+bun run db:generate
+bun run db:migrate
 ```
 
 ### Development
 
 ```bash
-# Run both server and web concurrently
+# Run both backend and frontend
 bun run dev
 
 # Or run individually
-bun run dev:server   # Backend at http://localhost:3001
-bun run dev:web      # Frontend at http://localhost:3000 (proxies /api to :3001)
+bun run dev:backend    # http://localhost:3001
+bun run dev:frontend   # http://localhost:3000 (proxies /api → :3001)
 ```
 
-### Build
+### Database
 
 ```bash
-bun run build
+bun run db:generate    # Generate migrations from schema
+bun run db:migrate     # Apply migrations
+bun run db:studio      # Open Drizzle Studio GUI
 ```
 
 ### Production (Docker)
 
 ```bash
 docker compose up --build
-# App available at http://localhost (Caddy handles routing)
+# App available at http://localhost
+# Caddy routes: /api/* → backend, /* → frontend
 ```
 
 ## API Endpoints
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/health` | Health check with uptime |
+| GET | `/api/health` | Health check |
 | GET | `/api/hello?name=World` | Hello greeting |
+| GET | `/api/users` | List all users |
+| POST | `/api/users` | Create user `{ name, email }` |
+| GET | `/api/users/:id` | Get user by ID |
+| DELETE | `/api/users/:id` | Delete user |
 
 ## Architecture
 
 ### Development
 
 ```
-Browser → Vite Dev Server (:3000) → /api/* proxy → ElysiaJS (:3001)
+Browser → Vite (:3000) → /api/* proxy → ElysiaJS (:3001) → PostgreSQL
 ```
 
-### Production (Docker)
+### Production
 
 ```
-Browser → Caddy (:80) → /api/*  → ElysiaJS container (:3001)
-                       → /*      → Static files (SPA)
+Browser → Caddy (:80) → /api/*  → Backend container (:3001) → PostgreSQL
+                       → /*      → Frontend container (:3000, static SPA)
 ```
-
-## Shared Package
-
-`@repo/shared` contains types and utilities shared between server and web:
-
-- `APP_NAME`, `APP_VERSION` — Constants
-- `ApiResponse<T>` — Standardized API response type
-- `HealthCheckResponse`, `HelloResponse` — Endpoint types
-- `createApiResponse()` — Response factory
-- `formatUptime()` — Utility function
 
 ## License
 

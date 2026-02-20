@@ -1,13 +1,15 @@
+{
+	admin off
+}
+
 :80 {
-	# API reverse proxy
+	# API → Backend (ElysiaJS)
 	handle /api/* {
-		reverse_proxy server:3001
+		reverse_proxy backend:3001
 	}
 
-	# SPA static files
+	# Everything else → Frontend (SPA)
 	handle {
-		root * /srv
-		try_files {path} /index.html
-		file_server
+		reverse_proxy frontend:3000
 	}
 }

@@ -4,6 +4,10 @@ node_modules/
 # Build outputs
 dist/
 build/
+.react-router/
+
+# Drizzle
+drizzle/meta/
 
 # Environment
 .env
@@ -19,9 +23,6 @@ build/
 # OS
 .DS_Store
 Thumbs.db
-
-# Bun
-bun.lockb
 
 # Debug
 npm-debug.log*

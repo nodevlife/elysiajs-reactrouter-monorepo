@@ -1,0 +1,29 @@
+# ---- Build Stage ----
+FROM oven/bun:1 AS builder
+
+WORKDIR /app
+
+COPY package.json bunfig.toml bun.lock ./
+COPY apps/backend/package.json apps/backend/package.json
+COPY packages/shared/package.json packages/shared/package.json
+
+RUN bun install --frozen-lockfile
+
+COPY packages/shared packages/shared
+COPY apps/backend apps/backend
+COPY tsconfig.json ./
+
+RUN cd apps/backend && bun build src/index.ts --outdir dist --target bun
+
+# ---- Runtime Stage ----
+FROM oven/bun:1-slim
+
+WORKDIR /app
+
+COPY --from=builder /app/apps/backend/dist ./dist
+COPY --from=builder /app/apps/backend/package.json ./
+
+ENV PORT=3001
+EXPOSE 3001
+
+CMD ["bun", "run", "dist/index.js"]

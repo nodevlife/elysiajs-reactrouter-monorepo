@@ -6,7 +6,6 @@ import {
   ScrollRestoration,
   isRouteErrorResponse,
 } from "react-router";
-import type { Route } from "./+types/root";
 import { APP_NAME } from "@repo/shared";
 import "./app.css";
 
@@ -33,7 +32,7 @@ export default function Root() {
   return <Outlet />;
 }
 
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+export function ErrorBoundary({ error }: { error: unknown }) {
   let message = "Oops!";
   let details = "An unexpected error occurred.";
 

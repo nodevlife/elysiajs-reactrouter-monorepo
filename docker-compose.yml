@@ -1,16 +1,31 @@
 services:
-  server:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.server
+  postgres:
+    image: postgres:17-alpine
     environment:
-      - PORT=3001
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
 
-  web:
+  backend:
     build:
       context: .
-      dockerfile: docker/Dockerfile.web
+      dockerfile: docker/Dockerfile.backend
+    environment:
+      PORT: "3001"
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/app
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
     restart: unless-stopped
 
   caddy:
@@ -23,10 +38,11 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - server
-      - web
+      - backend
+      - frontend
     restart: unless-stopped
 
 volumes:
+  postgres_data:
   caddy_data:
   caddy_config:

@@ -3,12 +3,15 @@
   "private": true,
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev:server": "bun run --filter @app/server dev",
-    "dev:web": "bun run --filter @app/web dev",
     "dev": "bun run --filter '*' dev",
+    "dev:backend": "bun run --filter @app/backend dev",
+    "dev:frontend": "bun run --filter @app/frontend dev",
     "build": "bun run --filter '*' build",
-    "build:server": "bun run --filter @app/server build",
-    "build:web": "bun run --filter @app/web build",
+    "build:backend": "bun run --filter @app/backend build",
+    "build:frontend": "bun run --filter @app/frontend build",
+    "db:generate": "bun run --filter @app/backend db:generate",
+    "db:migrate": "bun run --filter @app/backend db:migrate",
+    "db:studio": "bun run --filter @app/backend db:studio",
     "clean": "rm -rf apps/*/node_modules apps/*/dist apps/*/build packages/*/node_modules packages/*/dist node_modules"
   }
 }

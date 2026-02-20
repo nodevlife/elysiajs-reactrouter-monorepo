@@ -25,11 +25,18 @@ export interface HelloResponse {
   appName: string;
 }
 
+/** User type (matches DB schema) */
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Create a standardized API response */
-export function createApiResponse<T>(
-  data: T,
-  message?: string,
-): ApiResponse<T> {
+export function createApiResponse<T>(data: T, message?: string): ApiResponse<T> {
   return {
     success: true,
     data,
